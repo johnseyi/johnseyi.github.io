@@ -22,9 +22,9 @@ export const experience: ExperienceGroup[] = [
         period: "March 2026 – Present",
         location: "Munich, Germany · Remote",
         points: [
-          "Sole engineer for the storefront, backend API and mobile applications of an international B2B business.",
+          "Building commerce, payment and mobile applications for a German B2B tyre exporter operating across international markets, as the sole software engineer.",
           "Work remotely with a team in Germany and partners in Ghana and Nigeria, from requirements through release and support.",
-          "Responsible for payment integrations, access control and an API test suite of around 1,180 tests.",
+          "Responsible for payment integrations, access control and automated API regression testing.",
         ],
         href: "#okelcor",
       },
@@ -39,8 +39,8 @@ export const experience: ExperienceGroup[] = [
         period: "July 2026 – Present",
         location: "Kampala, Uganda",
         points: [
-          "One of two engineers building a cinema platform, with clear ownership of modules.",
-          "Responsible for scheduling, pricing, seating and booking, and for the offline sales and scanning tools.",
+          "Collaborative two-person project building a multi-tenant cinema platform.",
+          "Contribute to scheduling, pricing, seating, booking and offline ticketing.",
         ],
         href: "#cinemax",
       },

@@ -58,8 +58,8 @@ export default function Hero() {
 
         <figure>
           <div className="relative pb-[12%]">
-            <ScreenshotFrame shot={shots.okelcorShop} eager sizes="(min-width: 75rem) 530px, (min-width: 64rem) 44vw, 84vw" className="ml-[9%]" />
-            <div className="absolute bottom-0 left-0 w-[25%]">
+            <ScreenshotFrame shot={shots.okelcorHome} eager sizes="(min-width: 75rem) 530px, (min-width: 64rem) 44vw, 84vw" className="mr-[9%]" />
+            <div className="absolute right-0 bottom-0 w-[25%]">
               <ScreenshotFrame shot={shots.partner} eager />
             </div>
           </div>

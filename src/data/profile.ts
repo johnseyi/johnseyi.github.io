@@ -22,7 +22,7 @@ export const cv: { href: string; filename: string } | null = {
 };
 
 export const facts = [
-  { label: "Now", value: "Building software for Okelcor GmbH, a German B2B exporter serving more than 40 countries" },
+  { label: "Now", value: "Building commerce, payment and mobile applications for Okelcor GmbH, a German B2B tyre exporter operating across international markets" },
   { label: "Core stack", value: "TypeScript, React, Next.js, Laravel, Flutter and React Native" },
   { label: "Time zone", value: "UTC+3, close to European working hours" },
 ];
@@ -38,7 +38,7 @@ export const navLinks: Link[] = [
 export const about = [
   "I'm a full-stack software developer in Kampala, Uganda. I work across web, mobile and backend systems, and I've built software for organisations in Germany, Nigeria and Uganda.",
   "My background in networking and cybersecurity shapes how I approach reliability, access control and data handling. I tend to ask how something will fail before I ask how it will look.",
-  "The problems I enjoy most involve unreliable connections, payments and the daily operations of a business: a sale recorded without signal, a tax service that is slow to answer, a document pack someone used to assemble by hand.",
+  "The problems I enjoy most involve unreliable connections, payments and the daily operations of a business: a sale recorded without signal, a tax service that is slow to answer, an order that needs the right export documents.",
 ];
 
 export const education = [

@@ -127,7 +127,7 @@ export default function Work() {
       <SectionHeading
         id="work-title"
         title="Selected work"
-        lead="Four systems I've built or am building now. Each has a short summary, with the full case study underneath."
+        lead="Four systems I've built or helped build. Each has a short summary, with the full case study underneath."
       />
       <div className="space-y-20 sm:space-y-28">
         {projects.map((p) => (

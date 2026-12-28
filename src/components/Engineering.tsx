@@ -10,7 +10,7 @@ export default function Engineering() {
         <SectionHeading
           id="how-title"
           title="Engineering decisions"
-          lead="Three problems from my work, the choice I made for each, and what that choice costs."
+          lead="Three problems from my work, the choice behind each, and what that choice costs."
         />
         <div className="space-y-20">
           {decisions.map((d) => (

@@ -208,14 +208,14 @@ const specs: Record<DiagramId, Spec> = {
   },
   tenancy: {
     label:
-      "Several cinemas share one Laravel platform. John owns the catalogue, scheduling, pricing, seating and booking modules, and the second engineer owns the others. The platform serves a customer website, sales and scanning tools that work offline, and background jobs for tax and Mobile Money.",
-    note: "Highlighted: the modules I own.",
+      "Several cinemas share one Laravel platform. Two developers build it together, and John contributes to scheduling, pricing, seating, booking and offline ticketing. The platform serves a customer website, sales and scanning tools that work offline, and background jobs for tax and Mobile Money.",
+    note: "Highlighted: areas I contribute to.",
     nodes: [
       { id: "tenants", title: "Several cinemas", sub: ["One shared platform"] },
-      { id: "mine", title: "Schedules, prices, seats, bookings", sub: ["Catalogue and booking modules"], accent: true },
-      { id: "theirs", title: "Other platform modules", sub: ["Owned by the second engineer"] },
+      { id: "mine", title: "Schedules, prices, seats, bookings", sub: ["Shared booking platform"], accent: true },
+      { id: "theirs", title: "Other platform modules", sub: ["Two-person team"] },
       { id: "web", title: "Customer website", sub: ["Light on slow networks"] },
-      { id: "pos", title: "Sales and scanning", sub: ["Works offline"] },
+      { id: "pos", title: "Sales and scanning", sub: ["Works offline"], accent: true },
       { id: "jobs", title: "Background jobs", sub: ["Tax and Mobile Money"] },
     ],
     edges: [
@@ -289,5 +289,15 @@ export default function Diagram({ id, className = "" }: { id: DiagramId; classNa
       </div>
       <figcaption className="mt-4 text-sm text-muted">{spec.note}</figcaption>
     </figure>
+  );
+}
+
+/** The stacked drawing on its own, sized to the height of its container. */
+export function DiagramPreview({ id }: { id: DiagramId }) {
+  const spec = specs[id];
+  return (
+    <div role="img" aria-label={spec.label} className="h-full">
+      <Drawing spec={spec} layout={spec.tall} tall className="h-full! w-auto!" />
+    </div>
   );
 }

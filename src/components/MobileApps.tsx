@@ -1,4 +1,5 @@
 import { mobileApps } from "../data/projects";
+import { DiagramPreview } from "./Diagrams";
 import Icon from "./Icon";
 import { ScreenshotFrame, SectionHeading } from "./Shared";
 
@@ -13,9 +14,13 @@ export default function MobileApps() {
       <ul className="grid gap-x-10 gap-y-16 md:grid-cols-2 lg:grid-cols-3">
         {mobileApps.map((app) => (
           <li key={app.name}>
-            <div className={`flex items-start justify-center overflow-hidden rounded-xl border border-line bg-surface-2 px-6 pt-10 ${app.shot ? "h-88" : "h-48 md:h-88"}`}>
+            <div className={`flex items-start justify-center overflow-hidden rounded-xl border border-line bg-surface-2 ${
+                app.shot ? "h-88 px-6 pt-10" : app.diagram ? "h-88 p-5" : "h-48 px-6 pt-10 md:h-88"
+              }`}>
               {app.shot ? (
                 <ScreenshotFrame shot={app.shot} className="w-52" />
+              ) : app.diagram ? (
+                <DiagramPreview id={app.diagram} />
               ) : (
                 <p className="flex max-w-[24ch] flex-col items-center gap-3 self-center pb-10 text-center text-[0.9375rem] text-muted">
                   <Icon name="lock" size={28} className="text-accent" />

@@ -1,26 +1,17 @@
-import type { Access, Project, Shot } from "./types";
+import type { Access, DiagramId, Project, Shot } from "./types";
 
 const privateSource =
   "Commercial project. Source code is private. I can discuss the architecture and engineering decisions in an interview.";
 
 export const shots = {
-  okelcorShop: {
-    src: "/images/okelcor-shop-1280.webp",
-    srcSet: "/images/okelcor-shop-720.webp 720w, /images/okelcor-shop-1280.webp 1280w",
-    alt: "Okelcor online shop with filters for vehicle type, tyre size and season beside a grid of tyres with prices, stock status and quote buttons.",
-    width: 1280,
-    height: 820,
-    frame: "browser",
-    caption: "The public Okelcor shop",
-  },
   okelcorHome: {
     src: "/images/okelcor-home-1280.webp",
     srcSet: "/images/okelcor-home-720.webp 720w, /images/okelcor-home-1280.webp 1280w",
     alt: "Okelcor home page with the headline Tyres by the container, from Munich to your market, and a tyre search by size, category or brand.",
     width: 1280,
-    height: 820,
+    height: 668,
     frame: "browser",
-    caption: "The public Okelcor home page and tyre search",
+    caption: "The public Okelcor home page",
   },
   partner: {
     src: "/images/okelcor-partner.webp",
@@ -30,13 +21,13 @@ export const shots = {
     frame: "phone",
     caption: "Okelcor Partner sign-in. Screens behind it hold business data and are not shown.",
   },
-  wellapath: {
-    src: "/images/wellapath-home.webp",
-    alt: "WellaPath home screen inviting the user to take a quick symptom assessment.",
-    width: 332,
-    height: 739,
-    frame: "phone",
-    caption: "WellaPath home screen, from the team's interface design",
+  okelcorProducts: {
+    src: "/images/okelcor-products.webp",
+    alt: "Tyres in the Okelcor shop, each with its size, brand, price, stock status and buttons to view details or ask for a quote.",
+    width: 960,
+    height: 700,
+    frame: "browser",
+    caption: "Products in the public Okelcor shop",
   },
 } satisfies Record<string, Shot>;
 
@@ -50,9 +41,9 @@ export const projects: Project[] = [
     period: "Mar 2026 – Present",
     status: "Live",
     summary:
-      "A commerce and operations platform for a German tyre exporter that serves customers in more than 40 countries.",
+      "Commerce, payment and mobile applications for a German B2B tyre exporter operating across international markets.",
     challenge:
-      "Quotes, invoices and customs paperwork moved by email and spreadsheet, and someone assembled the documents for every order by hand.",
+      "Quotes moved through email and WhatsApp. Buyers needed one place to request them, follow payments and download their export documents.",
     contribution: [
       "Built the Next.js storefront, from the product catalogue to checkout and quote requests",
       "Built the Laravel API for quotes, orders, VAT, EU trade documents and container tracking",
@@ -61,10 +52,10 @@ export const projects: Project[] = [
     ],
     evidence: [
       { value: "Sole engineer", label: "responsible for the platform" },
-      { value: "~1,180", label: "automated API tests" },
+      { value: "API regression tests", label: "covering permissions, sign-in, payments and sync" },
     ],
     stack: ["TypeScript", "Next.js", "Laravel", "PostgreSQL", "React Native", "Stripe", "Adyen"],
-    shot: shots.okelcorHome,
+    shot: shots.okelcorProducts,
     caseStudy: {
       problem:
         "Okelcor ships tyres from Europe to buyers around the world. Each order needs a quote, payment milestones, the right VAT treatment and a set of export documents. Doing that by email made orders slow and hard to follow.",
@@ -83,7 +74,7 @@ export const projects: Project[] = [
       tradeOffs:
         "Every application depends on one API, so a mistake there reaches all of them. That is why the API carries most of the automated testing.",
       evidence:
-        "The storefront is public. Around 1,180 automated tests cover the API, and buyers can follow payments and download their export documents themselves.",
+        "The storefront is public. Automated regression tests cover permissions, authentication, payment webhooks and sales sync, and buyers can follow payments and download their export documents themselves.",
     },
     access: { links: [{ label: "Visit okelcor.com", href: "https://www.okelcor.com" }], note: privateSource },
   },
@@ -147,13 +138,13 @@ export const projects: Project[] = [
     challenge:
       "A cinema can't stop selling because a tax service is slow, a payment confirmation is late or the branch has lost its connection.",
     contribution: [
-      "Own the catalogue, scheduling, pricing, seating and booking modules",
-      "Built head-office and branch console screens",
-      "Built offline ticket scanning and point-of-sale tools",
-      "Moved Mobile Money callbacks and tax invoices into background queues",
+      "Contribute to scheduling, pricing, seating and booking",
+      "Contribute to the head-office and branch consoles",
+      "Work on offline ticket scanning and point-of-sale tools",
+      "Work on background queues for Mobile Money callbacks and tax invoices",
     ],
     evidence: [
-      { value: "2 engineers", label: "with separate module ownership" },
+      { value: "Two-person team", label: "working together on the platform" },
       { value: "Multi-tenant", label: "one platform, several cinemas" },
     ],
     stack: ["Laravel", "PostgreSQL", "Redis", "Next.js", "TypeScript", "Docker"],
@@ -164,7 +155,7 @@ export const projects: Project[] = [
       constraints:
         "Branch internet can fail during a busy evening, customers browse on slow mobile connections, and sales must reach the authority's EFRIS invoicing system.",
       responsibility:
-        "I own the catalogue, scheduling, pricing, seating inventory and booking modules, along with the console screens and the offline sales tools. The other engineer owns the remaining modules.",
+        "I work with a second developer. My contributions cover scheduling, pricing, seating, booking and the offline ticketing tools.",
       decision:
         "Complete the sale first, then talk to outside services. Tax invoicing and Mobile Money confirmations run on Redis queues with retries, so their speed never sets the speed of the counter.",
       implementation: [
@@ -198,11 +189,10 @@ export const projects: Project[] = [
       "Built the automated checks that run on every change",
     ],
     evidence: [
-      { value: "1,400+", label: "automated tests in CI" },
-      { value: "234 cases", label: "in the software validation suite" },
+      { value: "Automated mobile tests", label: "run on every change" },
+      { value: "Regression suite", label: "for clinical software behaviour" },
     ],
     stack: ["Flutter", "Dart", "Hive", "GitHub Actions"],
-    shot: shots.wellapath,
     diagram: "on-device",
     caseStudy: {
       problem:
@@ -217,12 +207,12 @@ export const projects: Project[] = [
         "The last configuration that loaded successfully is stored on the phone and used when there is no connection.",
         "The decision engine reads versioned content files, so content and code can be released separately.",
         "Answers are processed on the phone and are not sent to a server to complete an assessment.",
-        "A 234-case suite checks that a change to the content or the engine does not alter expected results.",
+        "A regression suite checks that changes to clinical rules preserve the expected software behaviour.",
       ],
       tradeOffs:
-        "A phone that has been offline for a long time may use older content, so each version has to be identifiable and safe to keep using.",
+        "A phone that has been offline for a long time may use older content, so each version has to be identifiable.",
       evidence:
-        "Continuous integration runs more than 1,400 automated tests. The app is in internal testing and is not available in public app stores.",
+        "The automated tests run in continuous integration, and the mobile code is public. The app is in internal testing and is not available in public app stores.",
     },
     access: {
       links: [
@@ -241,6 +231,7 @@ export type MobileApp = {
   decision: string;
   availability: string;
   shot?: Shot;
+  diagram?: DiagramId;
 };
 
 export const mobileApps: MobileApp[] = [
@@ -260,14 +251,7 @@ export const mobileApps: MobileApp[] = [
     detail: { label: "Offline", text: "Runs a full assessment on the phone." },
     decision: "Start from the last saved configuration when the network is down.",
     availability: "Internal testing on Google Play and TestFlight",
-    shot: {
-      src: "/images/wellapath-onboarding.webp",
-      alt: "WellaPath onboarding screen titled Check your symptoms, with a Continue button.",
-      width: 332,
-      height: 739,
-      frame: "phone",
-      caption: "WellaPath onboarding, from the team's interface design",
-    },
+    diagram: "on-device",
   },
   {
     name: "Okelcor Ops",
