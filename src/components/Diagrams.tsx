@@ -1,199 +1,303 @@
-const surface = "var(--surface)";
-const line = "var(--line)";
-const ink = "var(--ink)";
-const muted = "var(--muted)";
-const accent = "var(--accent)";
-const accentSoft = "var(--accent-soft)";
+import { useId } from "react";
+import type { DiagramId } from "../data/types";
 
-function Arrow({ id }: { id: string }) {
+/**
+ * Each diagram is drawn twice from the same content: a wide layout, and a stacked one for narrow
+ * spaces, where the wide text would be too small to read.
+ */
+type Node = { id: string; title: string; sub?: string[]; accent?: boolean };
+type Box = { x: number; y: number; w: number; h: number };
+type Edge = { from: string; to: string; label?: string; dashed?: boolean };
+type Layout = { width: number; height: number; boxes: Record<string, Box>; edges?: Edge[] };
+type Spec = { label: string; note: string; nodes: Node[]; edges: Edge[]; wide: Layout; tall: Layout };
+
+/** Joins the facing sides of two boxes with a straight or right-angled line. */
+function route(a: Box, b: Box) {
+  const ac = { x: a.x + a.w / 2, y: a.y + a.h / 2 };
+  const bc = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+  const gap = 5;
+  if (a.x + a.w <= b.x) {
+    const x1 = a.x + a.w + gap;
+    const x2 = b.x - gap;
+    const mid = (x1 + x2) / 2;
+    return { d: ac.y === bc.y ? `M${x1} ${ac.y}H${x2}` : `M${x1} ${ac.y}H${mid}V${bc.y}H${x2}`, x: mid, y: ac.y };
+  }
+  const y1 = a.y + a.h + gap;
+  const y2 = b.y - gap;
+  // Drop straight down through the middle of whichever box is narrower.
+  const x = a.w < b.w ? ac.x : bc.x;
+  return { d: `M${x} ${y1}V${y2}`, x, y: (y1 + y2) / 2 };
+}
+
+function Drawing({ spec, layout, tall = false, className }: { spec: Spec; layout: Layout; tall?: boolean; className: string }) {
+  const arrow = useId();
   return (
-    <defs>
-      <marker id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill={muted} />
-      </marker>
-    </defs>
+    <svg viewBox={`0 0 ${layout.width} ${layout.height}`} aria-hidden="true" className={`diagram h-auto w-full ${className}`}>
+      <defs>
+        <marker id={arrow} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M1 1 9 5 1 9" fill="none" stroke="var(--muted)" strokeWidth="1.6" />
+        </marker>
+      </defs>
+      {(layout.edges ?? spec.edges).map((e) => {
+        const line = route(layout.boxes[e.from], layout.boxes[e.to]);
+        return (
+          <g key={`${e.from}-${e.to}`}>
+            <path d={line.d} fill="none" stroke="var(--muted)" strokeWidth="1.5" strokeDasharray={e.dashed ? "5 5" : undefined} markerEnd={`url(#${arrow})`} />
+            {e.label && (
+              <text className="sub" fontSize="13.5" x={tall ? line.x + 12 : line.x} y={tall ? line.y + 4 : line.y - 11} textAnchor={tall ? "start" : "middle"}>
+                {e.label}
+              </text>
+            )}
+          </g>
+        );
+      })}
+      {spec.nodes.map((n) => {
+        const b = layout.boxes[n.id];
+        const lines = n.sub ?? [];
+        const top = b.y + b.h / 2 - lines.length * 9 + 5;
+        return (
+          <g key={n.id}>
+            <rect
+              x={b.x}
+              y={b.y}
+              width={b.w}
+              height={b.h}
+              rx="8"
+              fill={n.accent ? "var(--accent-soft)" : "var(--surface)"}
+              stroke={n.accent ? "var(--accent)" : "var(--line-strong)"}
+              strokeWidth={n.accent ? 1.5 : 1}
+            />
+            <text x={b.x + 14} y={top} fontSize="15.5" fontWeight="600">
+              {n.title}
+            </text>
+            {lines.map((l, i) => (
+              <text key={l} className="sub" x={b.x + 14} y={top + 19 + i * 17} fontSize="13.5">
+                {l}
+              </text>
+            ))}
+          </g>
+        );
+      })}
+    </svg>
   );
 }
 
-function Frame({ children, viewBox, label }: { children: React.ReactNode; viewBox: string; label: string }) {
+/** Stacks boxes down a phone-width column. `gap` leaves room for an arrow, `tight` does not. */
+function column(rows: { id: string; h: number; tight?: boolean }[]): Pick<Layout, "width" | "height" | "boxes"> {
+  let y = 1;
+  const boxes: Record<string, Box> = {};
+  for (const r of rows) {
+    boxes[r.id] = { x: 1, y, w: 288, h: r.h };
+    y += r.h + (r.tight ? 8 : 36);
+  }
+  const last = boxes[rows[rows.length - 1].id];
+  return { width: 290, height: last.y + last.h + 1, boxes };
+}
+
+const specs: Record<DiagramId, Spec> = {
+  sync: {
+    label:
+      "How an offline sale reaches the server. The phone gives the sale an ID and saves it in local storage. The app sends it when there is a connection and tries again if that fails. The API checks the ID, and the database keeps one record.",
+    note: "The ID exists before the first attempt, so every retry is recognised.",
+    nodes: [
+      { id: "phone", title: "Sale recorded", sub: ["ID created on the phone"], accent: true },
+      { id: "outbox", title: "Local storage", sub: ["Saved in IndexedDB"] },
+      { id: "api", title: "API", sub: ["Has this ID been seen?"], accent: true },
+      { id: "db", title: "Database", sub: ["One record per ID"] },
+    ],
+    edges: [
+      { from: "phone", to: "outbox" },
+      { from: "outbox", to: "api", label: "send, retry", dashed: true },
+      { from: "api", to: "db" },
+    ],
+    wide: {
+      width: 860,
+      height: 74,
+      boxes: {
+        phone: { x: 1, y: 1, w: 184, h: 72 },
+        outbox: { x: 225, y: 1, w: 164, h: 72 },
+        api: { x: 489, y: 1, w: 178, h: 72 },
+        db: { x: 707, y: 1, w: 152, h: 72 },
+      },
+    },
+    tall: column([{ id: "phone", h: 66 }, { id: "outbox", h: 66 }, { id: "api", h: 66 }, { id: "db", h: 66 }]),
+  },
+  "shared-api": {
+    label:
+      "Three applications share one API. The storefront for buyers, the partner sales app and the operations app all call the Laravel API, which holds the rules for prices, VAT, trade documents and permissions. The API uses a database, payment providers and container tracking.",
+    note: "A rule changes once, in the API, and all three applications follow.",
+    nodes: [
+      { id: "store", title: "Storefront", sub: ["Buyers · Next.js"] },
+      { id: "partner", title: "Partner app", sub: ["Sales partners · Android"] },
+      { id: "ops", title: "Operations app", sub: ["Staff · React Native"] },
+      { id: "api", title: "Laravel API", sub: ["Prices and VAT", "Trade documents", "Permissions"], accent: true },
+      { id: "db", title: "PostgreSQL" },
+      { id: "pay", title: "Stripe and Adyen" },
+      { id: "track", title: "Container tracking" },
+    ],
+    edges: [
+      { from: "store", to: "api" },
+      { from: "partner", to: "api" },
+      { from: "ops", to: "api" },
+      { from: "api", to: "db" },
+      { from: "api", to: "pay" },
+      { from: "api", to: "track" },
+    ],
+    wide: {
+      width: 860,
+      height: 236,
+      boxes: {
+        store: { x: 1, y: 1, w: 220, h: 62 },
+        partner: { x: 1, y: 87, w: 220, h: 62 },
+        ops: { x: 1, y: 173, w: 220, h: 62 },
+        api: { x: 321, y: 50, w: 218, h: 136 },
+        db: { x: 639, y: 9, w: 220, h: 46 },
+        pay: { x: 639, y: 95, w: 220, h: 46 },
+        track: { x: 639, y: 181, w: 220, h: 46 },
+      },
+    },
+    tall: {
+      ...column([
+        { id: "store", h: 56, tight: true },
+        { id: "partner", h: 56, tight: true },
+        { id: "ops", h: 56 },
+        { id: "api", h: 98 },
+        { id: "db", h: 42, tight: true },
+        { id: "pay", h: 42, tight: true },
+        { id: "track", h: 42 },
+      ]),
+      edges: [{ from: "ops", to: "api" }, { from: "api", to: "db" }],
+    },
+  },
+  queue: {
+    label:
+      "How a ticket sale avoids waiting for outside services. The sale is saved straight away, so the counter can move on. A Redis queue then sends the tax invoice to EFRIS and handles the Mobile Money confirmation, trying again if either is slow.",
+    note: "Solid lines happen during the sale. Dashed lines happen afterwards.",
+    nodes: [
+      { id: "counter", title: "Ticket counter", sub: ["Customer buys a ticket"] },
+      { id: "sale", title: "Sale saved", sub: ["Counter moves on"], accent: true },
+      { id: "queue", title: "Redis queue", sub: ["Retries when needed"] },
+      { id: "efris", title: "Tax invoice", sub: ["URA EFRIS"] },
+      { id: "momo", title: "Mobile Money", sub: ["Payment confirmation"] },
+    ],
+    edges: [
+      { from: "counter", to: "sale" },
+      { from: "sale", to: "queue", dashed: true },
+      { from: "queue", to: "efris", dashed: true },
+      { from: "queue", to: "momo", dashed: true },
+    ],
+    wide: {
+      width: 860,
+      height: 164,
+      boxes: {
+        counter: { x: 1, y: 49, w: 190, h: 66 },
+        sale: { x: 235, y: 49, w: 150, h: 66 },
+        queue: { x: 429, y: 49, w: 176, h: 66 },
+        efris: { x: 669, y: 1, w: 190, h: 66 },
+        momo: { x: 669, y: 97, w: 190, h: 66 },
+      },
+    },
+    tall: {
+      ...column([{ id: "counter", h: 62 }, { id: "sale", h: 62 }, { id: "queue", h: 62 }, { id: "efris", h: 58, tight: true }, { id: "momo", h: 58 }]),
+      edges: [
+        { from: "counter", to: "sale" },
+        { from: "sale", to: "queue", dashed: true },
+        { from: "queue", to: "efris", dashed: true },
+      ],
+    },
+  },
+  tenancy: {
+    label:
+      "Several cinemas share one Laravel platform. Two developers build it together, and John contributes to scheduling, pricing, seating, booking and offline ticketing. The platform serves a customer website, sales and scanning tools that work offline, and background jobs for tax and Mobile Money.",
+    note: "Highlighted: areas I contribute to.",
+    nodes: [
+      { id: "tenants", title: "Several cinemas", sub: ["One shared platform"] },
+      { id: "mine", title: "Schedules, prices, seats, bookings", sub: ["Shared booking platform"], accent: true },
+      { id: "theirs", title: "Other platform modules", sub: ["Two-person team"] },
+      { id: "web", title: "Customer website", sub: ["Light on slow networks"] },
+      { id: "pos", title: "Sales and scanning", sub: ["Works offline"], accent: true },
+      { id: "jobs", title: "Background jobs", sub: ["Tax and Mobile Money"] },
+    ],
+    edges: [
+      { from: "tenants", to: "mine" },
+      { from: "tenants", to: "theirs" },
+      { from: "mine", to: "web" },
+      { from: "mine", to: "pos" },
+      { from: "theirs", to: "jobs" },
+    ],
+    wide: {
+      width: 600,
+      height: 304,
+      boxes: {
+        tenants: { x: 1, y: 1, w: 598, h: 62 },
+        mine: { x: 1, y: 109, w: 326, h: 78 },
+        theirs: { x: 339, y: 109, w: 260, h: 78 },
+        web: { x: 1, y: 233, w: 190, h: 70 },
+        pos: { x: 205, y: 233, w: 190, h: 70 },
+        jobs: { x: 409, y: 233, w: 190, h: 70 },
+      },
+    },
+    tall: {
+      ...column([
+        { id: "tenants", h: 60 },
+        { id: "mine", h: 64, tight: true },
+        { id: "theirs", h: 60 },
+        { id: "web", h: 54, tight: true },
+        { id: "pos", h: 54, tight: true },
+        { id: "jobs", h: 54 },
+      ]),
+      edges: [{ from: "tenants", to: "mine" }, { from: "theirs", to: "web" }],
+    },
+  },
+  "on-device": {
+    label:
+      "How WellaPath works without a network. Published content is downloaded when there is a connection and saved on the phone. The decision engine uses the saved copy and the user's answers to show a result. The answers stay on the phone.",
+    note: "Only published content crosses the network. Answers stay on the phone.",
+    nodes: [
+      { id: "config", title: "Published content", sub: ["Versioned files"] },
+      { id: "saved", title: "Saved on the phone", sub: ["Last working copy"], accent: true },
+      { id: "engine", title: "Decision engine", sub: ["Runs on the phone"], accent: true },
+      { id: "result", title: "Result", sub: ["Shown to the user"] },
+    ],
+    edges: [
+      { from: "config", to: "saved", label: "when online", dashed: true },
+      { from: "saved", to: "engine" },
+      { from: "engine", to: "result" },
+    ],
+    wide: {
+      width: 860,
+      height: 74,
+      boxes: {
+        config: { x: 1, y: 1, w: 166, h: 72 },
+        saved: { x: 267, y: 1, w: 176, h: 72 },
+        engine: { x: 483, y: 1, w: 170, h: 72 },
+        result: { x: 693, y: 1, w: 166, h: 72 },
+      },
+    },
+    tall: column([{ id: "config", h: 66 }, { id: "saved", h: 66 }, { id: "engine", h: 66 }, { id: "result", h: 66 }]),
+  },
+};
+
+export default function Diagram({ id, className = "" }: { id: DiagramId; className?: string }) {
+  const spec = specs[id];
+  const compact = spec.wide.width <= 600;
   return (
-    <figure className="my-7 overflow-x-auto rounded-xl border p-4 sm:p-6" style={{ borderColor: line, background: "var(--surface-2)" }}>
-      <svg viewBox={viewBox} role="img" aria-label={label} className="w-full min-w-[640px]" style={{ fontFamily: "var(--font-body)" }}>
-        {children}
-      </svg>
+    <figure className={`rounded-xl border border-line bg-surface-2 p-4 sm:p-7 ${className}`}>
+      <div role="img" aria-label={spec.label} className="@container">
+        <Drawing spec={spec} layout={spec.wide} className={compact ? "hidden @min-[30rem]:block" : "hidden @min-[45rem]:block"} />
+        <Drawing spec={spec} layout={spec.tall} tall className={`mx-auto max-w-80 ${compact ? "@min-[30rem]:hidden" : "@min-[45rem]:hidden"}`} />
+      </div>
+      <figcaption className="mt-4 text-sm text-muted">{spec.note}</figcaption>
     </figure>
   );
 }
 
-/* ---------- Offline sync (Okelcor Partner) ---------- */
-export function SyncDiagram() {
+/** The stacked drawing on its own, sized to the height of its container. */
+export function DiagramPreview({ id }: { id: DiagramId }) {
+  const spec = specs[id];
   return (
-    <Frame
-      viewBox="0 0 760 250"
-      label="A sale is written to an IndexedDB outbox on the phone with a client-generated ID, retried over an unreliable connection, and deduplicated by that ID on the server so repeated attempts write only one row."
-    >
-      <Arrow id="ar-sync" />
-
-      {/* Phone */}
-      <rect x="8" y="46" width="212" height="150" rx="12" fill={surface} stroke={line} />
-      <text x="24" y="72" fontSize="12" fontWeight="600" fill={ink}>Partner phone · Accra</text>
-      <rect x="24" y="86" width="180" height="34" rx="7" fill={accentSoft} stroke={accent} />
-      <text x="36" y="107" fontSize="11.5" fill={ink} fontFamily="var(--font-mono)">sale + clientId</text>
-      <text x="24" y="140" fontSize="11" fill={muted}>IndexedDB outbox</text>
-      <rect x="24" y="150" width="40" height="26" rx="5" fill={surface} stroke={line} />
-      <rect x="70" y="150" width="40" height="26" rx="5" fill={surface} stroke={line} />
-      <rect x="116" y="150" width="40" height="26" rx="5" fill={surface} stroke={line} />
-      <text x="166" y="168" fontSize="11" fill={muted}>queued</text>
-
-      {/* Network */}
-      <line x1="228" y1="121" x2="296" y2="121" stroke={muted} strokeWidth="1.5" strokeDasharray="5 4" markerEnd="url(#ar-sync)" />
-      <text x="230" y="108" fontSize="10.5" fill={muted}>3G, patchy</text>
-
-      {/* Retry */}
-      <rect x="304" y="82" width="150" height="78" rx="12" fill={surface} stroke={line} />
-      <text x="320" y="108" fontSize="12" fontWeight="600" fill={ink}>Sync worker</text>
-      <path d="M 322 134 a 14 14 0 1 0 14 -14" fill="none" stroke={accent} strokeWidth="1.6" markerEnd="url(#ar-sync)" />
-      <text x="358" y="139" fontSize="11" fill={accent} fontFamily="var(--font-mono)">retry ×4</text>
-
-      <line x1="462" y1="121" x2="520" y2="121" stroke={muted} strokeWidth="1.5" markerEnd="url(#ar-sync)" />
-
-      {/* Server */}
-      <rect x="528" y="46" width="224" height="150" rx="12" fill={surface} stroke={line} />
-      <text x="544" y="72" fontSize="12" fontWeight="600" fill={ink}>API</text>
-      <rect x="544" y="86" width="192" height="34" rx="7" fill={accentSoft} stroke={accent} />
-      <text x="556" y="107" fontSize="11.5" fill={ink} fontFamily="var(--font-mono)">dedupe on clientId</text>
-      <rect x="544" y="134" width="192" height="42" rx="7" fill={surface} stroke={line} />
-      <text x="556" y="151" fontSize="11" fill={muted}>sales table</text>
-      <text x="556" y="167" fontSize="11.5" fontWeight="600" fill={ink}>1 row written</text>
-
-      <text x="8" y="228" fontSize="11.5" fill={muted}>
-        Four attempts, one sale. The ID is created on the device before the first send, so the server can always tell a retry from a new sale.
-      </text>
-    </Frame>
+    <div role="img" aria-label={spec.label} className="h-full">
+      <Drawing spec={spec} layout={spec.tall} tall className="h-full! w-auto!" />
+    </div>
   );
 }
-
-/* ---------- Multi-tenant platform (Century Cinemax) ---------- */
-export function TenancyDiagram() {
-  const modules = ["catalog", "scheduling", "pricing", "seating", "booking", "payments", "+11 more"];
-  return (
-    <Frame
-      viewBox="0 0 760 300"
-      label="Multiple cinema tenants share one Laravel platform of seventeen bounded modules, which serves a low-bandwidth customer site, an offline point-of-sale console, and queued integrations for tax fiscalization and Mobile Money."
-    >
-      <Arrow id="ar-ten" />
-
-      {/* Tenants */}
-      <rect x="8" y="8" width="230" height="40" rx="9" fill={accentSoft} stroke={accent} />
-      <text x="24" y="33" fontSize="12" fontWeight="600" fill={ink}>Century Cinemax · tenant 1</text>
-      <rect x="254" y="8" width="150" height="40" rx="9" fill={surface} stroke={line} strokeDasharray="5 4" />
-      <text x="270" y="33" fontSize="12" fill={muted}>tenant 2</text>
-      <rect x="420" y="8" width="150" height="40" rx="9" fill={surface} stroke={line} strokeDasharray="5 4" />
-      <text x="436" y="33" fontSize="12" fill={muted}>tenant 3</text>
-      <text x="588" y="33" fontSize="11" fill={muted}>white-label</text>
-
-      <line x1="290" y1="52" x2="290" y2="82" stroke={muted} strokeWidth="1.5" markerEnd="url(#ar-ten)" />
-
-      {/* Platform */}
-      <rect x="8" y="88" width="744" height="96" rx="12" fill={surface} stroke={line} />
-      <text x="24" y="114" fontSize="12.5" fontWeight="600" fill={ink}>Shared platform · Laravel, 17 bounded modules</text>
-      <text x="736" y="114" fontSize="10.5" fill={muted} textAnchor="end">boundaries enforced in CI</text>
-      {modules.map((m, i) => (
-        <g key={m}>
-          <rect x={24 + i * 102} y={130} width="92" height="30" rx="6" fill="var(--surface-2)" stroke={line} />
-          <text x={70 + i * 102} y={149} fontSize="10.5" fill={muted} textAnchor="middle" fontFamily="var(--font-mono)">{m}</text>
-        </g>
-      ))}
-
-      <line x1="130" y1="188" x2="130" y2="216" stroke={muted} strokeWidth="1.5" markerEnd="url(#ar-ten)" />
-      <line x1="380" y1="188" x2="380" y2="216" stroke={muted} strokeWidth="1.5" markerEnd="url(#ar-ten)" />
-      <line x1="630" y1="188" x2="630" y2="216" stroke={muted} strokeWidth="1.5" markerEnd="url(#ar-ten)" />
-
-      {/* Consumers */}
-      <rect x="8" y="222" width="244" height="58" rx="11" fill={surface} stroke={line} />
-      <text x="24" y="245" fontSize="12" fontWeight="600" fill={ink}>Customer web</text>
-      <text x="24" y="264" fontSize="11" fill={muted}>server-rendered, tuned for 3G</text>
-
-      <rect x="258" y="222" width="244" height="58" rx="11" fill={surface} stroke={line} />
-      <text x="274" y="245" fontSize="12" fontWeight="600" fill={ink}>POS &amp; scanner console</text>
-      <text x="274" y="264" fontSize="11" fill={muted}>keeps selling offline, outbox syncs later</text>
-
-      <rect x="508" y="222" width="244" height="58" rx="11" fill={accentSoft} stroke={accent} />
-      <text x="524" y="245" fontSize="12" fontWeight="600" fill={ink}>Queued integrations</text>
-      <text x="524" y="264" fontSize="11" fill={muted}>EFRIS fiscalization · Mobile Money</text>
-    </Frame>
-  );
-}
-
-/* ---------- On-device clinical engine (WellaPath) ---------- */
-export function ClinicalDiagram() {
-  const steps = [
-    { x: 8, w: 116, label: "Answers" },
-    { x: 148, w: 158, label: "Red-flag evaluator" },
-    { x: 330, w: 140, label: "Scoring engine" },
-    { x: 494, w: 118, label: "Urgency" },
-    { x: 636, w: 116, label: "Guidance" },
-  ];
-  return (
-    <Frame
-      viewBox="0 0 760 220"
-      label="Assessment answers pass through a red-flag evaluator, scoring engine and urgency determiner before guidance is shown. A red flag bypasses scoring entirely. The whole pipeline runs on the device."
-    >
-      <Arrow id="ar-clin" />
-
-      {steps.map((s, i) => (
-        <g key={s.label}>
-          <rect
-            x={s.x}
-            y={86}
-            width={s.w}
-            height={54}
-            rx={11}
-            fill={i === 1 ? accentSoft : surface}
-            stroke={i === 1 ? accent : line}
-          />
-          <text x={s.x + s.w / 2} y={118} fontSize="12" fontWeight={i === 1 ? "600" : "500"} fill={ink} textAnchor="middle">
-            {s.label}
-          </text>
-          {i < steps.length - 1 && (
-            <line
-              x1={s.x + s.w + 4}
-              y1={113}
-              x2={steps[i + 1].x - 6}
-              y2={113}
-              stroke={muted}
-              strokeWidth="1.5"
-              markerEnd="url(#ar-clin)"
-            />
-          )}
-        </g>
-      ))}
-
-      {/* Override path */}
-      <path
-        d="M 227 86 L 227 42 L 694 42 L 694 82"
-        fill="none"
-        stroke={accent}
-        strokeWidth="1.8"
-        markerEnd="url(#ar-clin)"
-      />
-      <rect x="366" y="26" width="222" height="32" rx="7" fill="var(--surface-2)" stroke={accent} />
-      <text x="477" y="47" fontSize="11.5" fontWeight="600" fill={ink} textAnchor="middle">
-        a red flag overrides the score
-      </text>
-
-      <text x="8" y="180" fontSize="11.5" fill={muted}>
-        The whole pipeline runs on the device. No patient data is transmitted, and the app boots from cached config when there is no network.
-      </text>
-      <text x="8" y="202" fontSize="11.5" fill={muted}>
-        Guidance is phrased as an action to take, never as a diagnosis. A linter blocks diagnostic wording before it can ship.
-      </text>
-    </Frame>
-  );
-}
-
-export const diagrams = {
-  sync: SyncDiagram,
-  tenancy: TenancyDiagram,
-  clinical: ClinicalDiagram,
-};

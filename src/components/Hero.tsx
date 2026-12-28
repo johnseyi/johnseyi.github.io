@@ -1,71 +1,82 @@
-import { motion } from "framer-motion";
+import { facts, profile } from "../data/profile";
+import { shots } from "../data/projects";
+import Icon from "./Icon";
+import { CvButton, ScreenshotFrame } from "./Shared";
 
-const container = { hidden: {}, show: { transition: { staggerChildren: 0.09 } } };
-const item = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: "easeOut" as const } },
-};
+const contacts = [
+  { icon: "mail", label: "Email me", href: `mailto:${profile.email}`, external: false },
+  { icon: "github", label: "GitHub", href: profile.github, external: true },
+  { icon: "linkedin", label: "LinkedIn", href: profile.linkedin, external: true },
+] as const;
 
 export default function Hero() {
   return (
-    <section className="mx-auto max-w-6xl px-6 pt-20 pb-16 sm:pt-28">
-      <motion.div variants={container} initial="hidden" animate="show" className="max-w-[52rem]">
-        <motion.p variants={item} className="mb-7 flex items-center gap-3 text-[0.88rem]">
-          <span aria-hidden="true" className="h-px w-10 flex-none" style={{ background: "var(--accent)" }} />
-          <span style={{ color: "var(--muted)" }}>Open to mobile app and full-stack work, remote or in Kampala</span>
-        </motion.p>
+    <section aria-labelledby="hero-title" className="shell pt-10 pb-4 sm:pt-16 lg:pt-20">
+      <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14">
+        <div>
+          <p className="flex gap-2 text-[0.9375rem] text-muted">
+            <Icon name="pin" className="mt-0.5 text-accent" />
+            <span>
+              <span className="block">{profile.location}</span>
+              <span className="block">{profile.availability}</span>
+            </span>
+          </p>
 
-        <motion.h1
-          variants={item}
-          className="text-[clamp(2.2rem,5.4vw,3.75rem)] font-extrabold leading-[1.06]"
-          style={{ color: "var(--ink)" }}
-        >
-          I build the systems businesses actually run on.
-        </motion.h1>
+          <h1 id="hero-title" className="mt-6">
+            <span className="block text-[clamp(2.625rem,6.4vw,4.5rem)] leading-[1.02] font-semibold tracking-[-0.045em]">
+              {profile.name}
+            </span>{" "}
+            <span className="mt-3 block text-[clamp(1.25rem,2.6vw,1.75rem)] font-medium text-accent">{profile.role}</span>
+          </h1>
 
-        <motion.p
-          variants={item}
-          className="mt-7 max-w-[58ch] text-[1.15rem] leading-relaxed"
-          style={{ color: "var(--ink)" }}
-        >
-          Four are in production right now: a B2B export platform for a German tyre exporter, a
-          multi-tenant cinema operating system in Uganda, an offline sales network running across
-          three countries, and clinical decision support for health workers and the public in Nigeria.{" "}
-          <span style={{ color: "var(--muted)" }}>On most of them I was the only engineer.</span>
-        </motion.p>
+          <p className="mt-6 max-w-[52ch] text-lg text-muted">{profile.intro}</p>
 
-        <motion.p variants={item} className="mt-5 max-w-[58ch] text-[1.02rem] leading-relaxed" style={{ color: "var(--muted)" }}>
-          My work concentrates on the parts that break once software leaves the demo: sync that
-          survives a dead connection, payments that clear over Mobile Money as readily as a card,
-          money held in six currencies at once, and invoices a revenue authority will accept.
-        </motion.p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href="#work" className="btn btn-primary max-xs:grow max-xs:px-3.5">
+              View selected work
+              <Icon name="arrowDown" className="max-xs:hidden" />
+            </a>
+            <CvButton className="btn btn-secondary max-xs:grow max-xs:px-3.5" />
+          </div>
 
-        <motion.div variants={item} className="mt-9 flex flex-wrap items-center gap-3">
-          <a
-            href="#work"
-            className="rounded-full px-6 py-3 text-[0.92rem] font-semibold transition-opacity hover:opacity-85"
-            style={{ background: "var(--accent)", color: "var(--paper)" }}
-          >
-            Read the case studies
-          </a>
-          <a
-            href="mailto:leojohnseyi@gmail.com"
-            className="rounded-full border px-6 py-3 text-[0.92rem] font-semibold transition-colors"
-            style={{ borderColor: "var(--line)", color: "var(--ink)" }}
-          >
-            leojohnseyi@gmail.com
-          </a>
-          <a
-            href="https://github.com/johnseyi"
-            target="_blank"
-            rel="noopener"
-            className="px-2 py-3 text-[0.92rem] font-semibold underline-offset-4 hover:underline"
-            style={{ color: "var(--muted)" }}
-          >
-            GitHub ↗
-          </a>
-        </motion.div>
-      </motion.div>
+          <ul className="mt-5 -ml-2 flex flex-wrap gap-x-2">
+            {contacts.map((c) => (
+              <li key={c.label}>
+                <a
+                  href={c.href}
+                  {...(c.external && { target: "_blank", rel: "noopener noreferrer" })}
+                  className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-[0.9375rem] font-medium hover:text-accent"
+                >
+                  <Icon name={c.icon} />
+                  {c.label}
+                  {c.external && <span className="sr-only"> (opens in a new tab)</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <figure>
+          <div className="relative pb-[12%]">
+            <ScreenshotFrame shot={shots.okelcorHome} eager sizes="(min-width: 75rem) 530px, (min-width: 64rem) 44vw, 84vw" className="mr-[9%]" />
+            <div className="absolute right-0 bottom-0 w-[25%]">
+              <ScreenshotFrame shot={shots.partner} eager />
+            </div>
+          </div>
+          <figcaption className="mt-4 text-sm text-muted">
+            Okelcor's storefront and partner sales app. I'm the sole engineer on both.
+          </figcaption>
+        </figure>
+      </div>
+
+      <dl className="mt-14 grid gap-x-10 gap-y-6 border-t border-line pt-7 md:grid-cols-3">
+        {facts.map((f) => (
+          <div key={f.label}>
+            <dt className="text-sm text-muted">{f.label}</dt>
+            <dd className="mt-1 max-w-[42ch] font-medium">{f.value}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

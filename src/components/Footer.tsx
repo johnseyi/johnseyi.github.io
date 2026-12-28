@@ -1,13 +1,15 @@
+import { profile } from "../data/profile";
+
 export default function Footer() {
   return (
-    <footer className="border-t" style={{ borderColor: "var(--line)" }}>
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-8">
-        <p className="text-[0.85rem]" style={{ color: "var(--muted)" }}>
-          Ayodele John Oluwaseyi · Full-Stack Engineer · Kampala, Uganda
+    <footer className="border-t border-line">
+      <div className="shell flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-8 text-sm text-muted">
+        <p>
+          {profile.name} · {profile.role} · Kampala, Uganda
         </p>
-        <p className="mono text-[0.76rem]" style={{ color: "var(--muted)" }}>
-          Built with React, TypeScript and Tailwind. Deployed from GitHub Actions.
-        </p>
+        <a href="#top" className="flex min-h-11 items-center font-medium text-ink hover:text-accent">
+          Back to top
+        </a>
       </div>
     </footer>
   );
