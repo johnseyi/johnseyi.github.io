@@ -12,7 +12,7 @@ The site is written for recruiters and engineering teams. It opens with who I am
 
 ## Main features
 
-- **Four case studies:** Okelcor GmbH, Okelcor Partner, Century Cinemax and WellaPath
+- **Four case studies:** Okelcor GmbH, Okelcor Partner, a cinema platform in development and WellaPath
 - **Experience, skills and education**, grouped by type of work
 - **Architecture diagrams** drawn as inline SVG, with a separate layout for small screens
 - **Light and dark themes**, with the choice remembered in the browser

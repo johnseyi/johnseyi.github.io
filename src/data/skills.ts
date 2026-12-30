@@ -4,7 +4,7 @@ export const skills: SkillGroup[] = [
   {
     title: "Languages",
     items: ["TypeScript", "JavaScript", "PHP", "Dart", "SQL", "Python (basic)"],
-    usedIn: "TypeScript and PHP at Okelcor and Century Cinemax. Dart for WellaPath.",
+    usedIn: "TypeScript and PHP at Okelcor and on the cinema platform. Dart for WellaPath.",
   },
   {
     title: "Frontend",
@@ -14,7 +14,7 @@ export const skills: SkillGroup[] = [
   {
     title: "Backend",
     items: ["Laravel", "Node.js", "REST APIs", "Authentication", "Background jobs"],
-    usedIn: "The Okelcor API and Century Cinemax queues.",
+    usedIn: "The Okelcor API and the cinema platform's queues.",
   },
   {
     title: "Mobile",
@@ -24,12 +24,12 @@ export const skills: SkillGroup[] = [
   {
     title: "Data",
     items: ["PostgreSQL", "Redis", "Supabase", "IndexedDB"],
-    usedIn: "Century Cinemax, Healthy Steps and Okelcor Partner.",
+    usedIn: "The cinema platform, Healthy Steps and Okelcor Partner.",
   },
   {
     title: "Infrastructure",
     items: ["Docker", "GitHub Actions", "AWS", "Vercel", "Railway"],
-    usedIn: "Docker for Century Cinemax. GitHub Actions for WellaPath and this site.",
+    usedIn: "Docker for the cinema platform. GitHub Actions for WellaPath and this site.",
   },
   {
     title: "Payments and integrations",

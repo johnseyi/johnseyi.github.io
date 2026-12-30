@@ -25,7 +25,7 @@ export const decisions: Decision[] = [
   },
   {
     title: "Slow services don't hold up the counter",
-    project: "Century Cinemax",
+    project: "Cinema platform in development",
     body: "The sale is saved first. Tax invoices and Mobile Money confirmations follow through a queue that retries when the other side is slow or down.",
     tradeOff: "An invoice can arrive after the ticket, so staff need to see what is still pending.",
     diagram: "queue",

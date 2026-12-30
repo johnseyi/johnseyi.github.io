@@ -126,8 +126,8 @@ export const projects: Project[] = [
     },
   },
   {
-    id: "cinemax",
-    name: "Century Cinemax",
+    id: "cinema",
+    name: "Cinema platform in development",
     category: "Cinema management and ticketing",
     role: "Full-Stack Developer",
     engagement: "Two-person engineering team · Kampala, Uganda",
@@ -168,7 +168,7 @@ export const projects: Project[] = [
         "A tax invoice can be issued slightly after the ticket. Staff therefore need to see what is still waiting.",
       evidence: "The platform is in active development. It has not been announced as publicly deployed.",
     },
-    access: { links: [], note: privateSource },
+    access: { links: [], note: "In development. Source code is private. I can discuss the architecture and engineering decisions in an interview." },
   },
   {
     id: "wellapath",
