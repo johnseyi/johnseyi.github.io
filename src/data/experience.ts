@@ -34,7 +34,7 @@ export const experience: ExperienceGroup[] = [
     label: "Project and contract work",
     roles: [
       {
-        company: "Century Cinemax",
+        company: "Cinema platform in development",
         title: "Full-Stack Developer",
         period: "July 2026 – Present",
         location: "Kampala, Uganda",
@@ -42,7 +42,7 @@ export const experience: ExperienceGroup[] = [
           "Collaborative two-person project building a multi-tenant cinema platform.",
           "Contribute to scheduling, pricing, seating, booking and offline ticketing.",
         ],
-        href: "#cinemax",
+        href: "#cinema",
       },
       {
         company: "Vitorra Holdings Ltd",
